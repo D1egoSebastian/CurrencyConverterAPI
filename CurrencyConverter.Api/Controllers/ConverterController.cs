@@ -1,5 +1,6 @@
 ﻿using CurrencyConverter.Api.Data;
 using CurrencyConverter.Api.DTOs;
+using CurrencyConverter.Api.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,20 +17,28 @@ namespace CurrencyConverter.Api.Controllers
             _context = context; 
         }
 
-        [HttpGet]
-        public IActionResult Get(string from, string to, decimal amount)
+        [HttpGet("convert")]
+        public IActionResult Convert(string from, string to, decimal amount)
         {
             if (amount <= 0)
             {
                 return BadRequest("Must be a valid amount.");
             }
 
-            var fromCurrency = _context.Currency.FirstOrDefault(f => f.Code == from);
-            var toCurrency = _context.Currency.FirstOrDefault(t => t.Code == to);
+            var fromCurrency = _context.Currency.FirstOrDefault(f => f.Code.ToUpper() == from.ToUpper());
+            var toCurrency = _context.Currency.FirstOrDefault(t => t.Code.ToUpper() == to.ToUpper());
+
+
+
 
             if (fromCurrency == null || toCurrency == null)
             {
                 return NotFound("Currency not found.");
+            }
+
+            if (!fromCurrency.IsActive || !toCurrency.IsActive)
+            {
+                return BadRequest("the currency is inactive.");
             }
 
             var exchangeRate = _context.Exchangerate.FirstOrDefault(x =>
@@ -56,6 +65,8 @@ namespace CurrencyConverter.Api.Controllers
 
             return Ok(response);
         }
+
+       
 
     }
 }
