@@ -17,9 +17,20 @@ namespace CurrencyConverter.Api.Controllers
             _context = context; 
         }
 
-        [HttpGet("convert")]
-        public IActionResult Convert(string from, string to, decimal amount)
+        [HttpGet]
+        public IActionResult Convert(
+                [FromQuery] string from,
+                [FromQuery] string to,
+                [FromQuery] decimal amount
+            )
         {
+
+            //validations
+            if(string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to))
+            {
+                return BadRequest("Currency codes are required.");
+            }
+
             if (amount <= 0)
             {
                 return BadRequest("Must be a valid amount.");
